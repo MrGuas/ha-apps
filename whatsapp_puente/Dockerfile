@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Compila el puente (Go + whatsmeow + SQLite) y lo deja en una imagen pequeña.
 
-FROM golang:1.26-alpine AS build
+FROM golang:1.27-alpine AS build
 RUN apk add --no-cache gcc musl-dev
 ENV CGO_ENABLED=1 GOTOOLCHAIN=local
 WORKDIR /src
