@@ -22,6 +22,7 @@ y Home Assistant Supervised.
 | App | Descripción | Arquitecturas |
 | --- | --- | --- |
 | [**WhatsApp puente**](whatsapp_puente) | Guarda el texto de tus conversaciones de WhatsApp, programa mensajes y ofrece una API local con confirmación en el móvil. | `amd64` · `aarch64` |
+| [**PanelFish**](panelfish) | Acuario familiar para una pantalla táctil: sirve el juego y cobra sus compras en un contador de Home Assistant. | `amd64` · `aarch64` |
 
 ## Instalación
 

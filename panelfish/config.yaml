@@ -1,0 +1,26 @@
+name: PanelFish
+version: "0.1.0"
+slug: panelfish
+description: Acuario familiar para el panel de la cocina. Sirve el juego y cobra sus compras en PanelCoins.
+url: https://github.com/MrGuas/ha-apps/tree/main/panelfish
+arch:
+  - amd64
+  - aarch64
+init: false
+homeassistant_api: true
+ports:
+  8765/tcp: 8765
+ports_description:
+  8765/tcp: Acuario (ábrelo en http://IP-de-Home-Assistant:8765)
+options:
+  wallet_entity: counter.panelcoins_acuario
+  github_repo: MrGuas/PanelFish
+  github_ref: main
+  github_token: ""
+  start_date: ""
+schema:
+  wallet_entity: match(^counter\.[a-z0-9_]+$)
+  github_repo: match(^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$)
+  github_ref: str
+  github_token: password?
+  start_date: match(^(\d{4}-\d{2}-\d{2})?$)?

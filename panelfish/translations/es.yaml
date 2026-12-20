@@ -1,0 +1,24 @@
+configuration:
+  wallet_entity:
+    name: Contador del bote
+    description: >-
+      Contador de Home Assistant con las PanelCoins del acuario. Las compras se
+      descuentan de aquí.
+  github_repo:
+    name: Repositorio del juego
+    description: Repositorio de GitHub (usuario/nombre) que contiene el juego exportado en dist/web.
+  github_ref:
+    name: Rama del juego
+    description: Rama o etiqueta desde la que se descarga el juego.
+  github_token:
+    name: Token de GitHub
+    description: >-
+      Token de solo lectura (permiso «Contents: Read-only») para descargar el juego
+      del repositorio privado. Sin él no se descarga nada.
+  start_date:
+    name: Fecha de inicio
+    description: >-
+      Día (AAAA-MM-DD) de la semana 1 de la tienda. Cada lunes se desbloquea la
+      semana siguiente. Vacío = el día en que la App arrancó por primera vez.
+network:
+  8765/tcp: Puerto del acuario

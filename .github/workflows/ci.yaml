@@ -18,6 +18,11 @@ jobs:
       - uses: frenck/action-addon-linter@v2
         with:
           path: ./whatsapp_puente
+      - uses: frenck/action-addon-linter@v2
+        with:
+          path: ./panelfish
+      - name: Python (PanelFish)
+        run: python3 -m py_compile panelfish/app/server.py
 
   go:
     name: Go (fmt, vet, build)

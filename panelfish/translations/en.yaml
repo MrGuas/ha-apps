@@ -1,0 +1,22 @@
+configuration:
+  wallet_entity:
+    name: Wallet counter
+    description: Home Assistant counter that holds the aquarium's PanelCoins. Purchases are deducted from it.
+  github_repo:
+    name: Game repository
+    description: GitHub repository (owner/name) that holds the exported game in dist/web.
+  github_ref:
+    name: Game branch
+    description: Branch or tag the game is downloaded from.
+  github_token:
+    name: GitHub token
+    description: >-
+      Read-only token ("Contents: Read-only") used to download the game from the
+      private repository. Nothing is downloaded without it.
+  start_date:
+    name: Start date
+    description: >-
+      Day (YYYY-MM-DD) of shop week 1. Each Monday unlocks the next week. Empty =
+      the day the app first started.
+network:
+  8765/tcp: Aquarium port
