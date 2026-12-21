@@ -41,6 +41,7 @@ desde otras páginas web se rechazan.
 | --- | --- | --- |
 | `GET` | `/api/state` | Saldo, semana, catálogo y compras. |
 | `POST` | `/api/buy` | `{"item": "fish:goby", "req": "<id único>"}`. Cobra y apunta la compra. |
+| `POST` | `/api/fee` | `{"item": "fee:feed", "n": 1}`. Cobra un gasto pequeño del catálogo (solo resta). |
 | `GET` / `POST` | `/api/save` | Lee o guarda la copia de la partida. |
 | `POST` | `/api/sync` | Vuelve a comprobar el juego en GitHub. |
 

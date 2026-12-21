@@ -1,5 +1,5 @@
 name: PanelFish
-version: "0.1.0"
+version: "0.1.1"
 slug: panelfish
 description: Acuario familiar para el panel de la cocina. Sirve el juego y cobra sus compras en PanelCoins.
 url: https://github.com/MrGuas/ha-apps/tree/main/panelfish

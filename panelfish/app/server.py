@@ -170,7 +170,7 @@ def buy(item_id, req_id):
             if req_id and p.get("req") == req_id:
                 return 200, {"ok": True, "repeat": True, "purchase": p}
         item = catalog().get(item_id)
-        if item is None:
+        if item is None or item.get("kind") == "fee":
             return 404, {"ok": False, "error": "unknown"}
         if int(item.get("week", 1)) > current_week():
             return 403, {"ok": False, "error": "locked"}
@@ -205,6 +205,35 @@ def buy(item_id, req_id):
         except Exception as e:
             log("no pude anotar en el registro de HA:", e)
         return 200, {"ok": True, "purchase": p, "coins": coins - price}
+
+
+def fee(item_id, times):
+    """Cobra un gasto pequeño del catálogo (kind "fee", p. ej. la comida), `times` veces.
+
+    Solo resta monedas, nunca baja de cero y no va al libro de compras: no entrega nada.
+    """
+    with lock:
+        item = catalog().get(item_id)
+        if item is None or item.get("kind") != "fee":
+            return 404, {"ok": False, "error": "unknown"}
+        cost = max(0, int(item.get("price", 0))) * max(1, min(int(times), 20))
+        try:
+            coins = balance()
+            paid = min(coins, cost)
+            if paid > 0:
+                ha("POST", "/services/counter/set_value", {"entity_id": wallet(), "value": coins - paid})
+        except Exception as e:
+            log("no pude cobrar el gasto:", e)
+            return 503, {"ok": False, "error": "offline"}
+        if paid > 0:
+            log("gasto", item_id, paid)
+            try:
+                ha("POST", "/services/logbook/log", {
+                    "name": "Acuario", "entity_id": wallet(),
+                    "message": "%s: -%d PanelCoins (quedan %d)" % (item.get("name", item_id), paid, coins - paid)})
+            except Exception as e:
+                log("no pude anotar en el registro de HA:", e)
+        return 200, {"ok": True, "paid": paid, "coins": coins - paid}
 
 
 # ---------- copia de la partida ----------
@@ -348,6 +377,14 @@ class H(BaseHTTPRequestHandler):
             except (ValueError, KeyError, TypeError):
                 return self.js(400, {"ok": False, "error": "bad"})
             code, out = buy(item, req)
+            return self.js(code, out)
+        if path == "/api/fee":
+            try:
+                d = json.loads(raw[:4096])
+                item, times = str(d["item"]), int(d.get("n", 1))
+            except (ValueError, KeyError, TypeError):
+                return self.js(400, {"ok": False, "error": "bad"})
+            code, out = fee(item, times)
             return self.js(code, out)
         if path == "/api/save":
             try:
