@@ -36,6 +36,8 @@ MAX_SAVE = 2 * 1024 * 1024
 KEEP_SAVES = 30
 COMPRESS = {".wasm", ".js", ".pck", ".html", ".json"}
 ID_RE = re.compile(r"^[a-z0-9_:.-]{1,64}$")
+# Partida de otro juego servido desde aquí: /api/save/<nombre>. "actual" y "partida" son del primero.
+SAVE_RE = re.compile(r"^/api/save/(?!actual$|partida$)[a-z]{2,16}$")
 
 lock = threading.Lock()
 sync_lock = threading.Lock()
@@ -238,15 +240,35 @@ def fee(item_id, times):
 
 # ---------- copia de la partida ----------
 
-def put_save(raw: bytes):
-    json.loads(raw)  # debe ser JSON
+def put_save(raw: bytes, name=""):
+    """Guarda la partida. Sin nombre es la del primer juego (actual.json).
+
+    Con nombre (otro juego servido desde aquí) va a <nombre>.json y se rechaza, con
+    Stale, la que sea más vieja que la guardada: así una pantalla que se quedó
+    atrás no pisa lo que se hizo en otra.
+    """
+    data = json.loads(raw)  # debe ser JSON
     SAVES.mkdir(parents=True, exist_ok=True)
-    write_atomic(SAVES / "actual.json", raw)
-    daily = SAVES / ("partida-%s.json" % dt.date.today().isoformat())
-    write_atomic(daily, raw)
-    old = sorted(SAVES.glob("partida-*.json"))[:-KEEP_SAVES]
-    for f in old:
-        f.unlink(missing_ok=True)
+    with lock:
+        if name:
+            if not isinstance(data, dict):
+                raise ValueError("not a save")
+            old = read_json(SAVES / (name + ".json"), {})
+            try:
+                if float(old.get("rev", 0)) > float(data.get("rev", 0)):
+                    raise Stale()
+            except (TypeError, ValueError, AttributeError):
+                pass
+        write_atomic(SAVES / ((name or "actual") + ".json"), raw)
+        prefix = (name + "-") if name else "partida-"
+        write_atomic(SAVES / ("%s%s.json" % (prefix, dt.date.today().isoformat())), raw)
+        old = sorted(SAVES.glob(prefix + "20*.json"))[:-KEEP_SAVES]
+        for f in old:
+            f.unlink(missing_ok=True)
+
+
+class Stale(Exception):
+    pass
 
 
 # ---------- descarga del juego desde el repositorio privado ----------
@@ -350,8 +372,8 @@ class H(BaseHTTPRequestHandler):
         path = urllib.parse.urlsplit(self.path).path
         if path == "/api/state":
             return self.js(200, state())
-        if path == "/api/save":
-            f = SAVES / "actual.json"
+        if path == "/api/save" or SAVE_RE.match(path):
+            f = SAVES / ((path[10:] or "actual") + ".json")
             if not f.exists():
                 return self.js(404, {"ok": False, "error": "none"})
             return self.send(200, f.read_bytes())
@@ -386,9 +408,11 @@ class H(BaseHTTPRequestHandler):
                 return self.js(400, {"ok": False, "error": "bad"})
             code, out = fee(item, times)
             return self.js(code, out)
-        if path == "/api/save":
+        if path == "/api/save" or SAVE_RE.match(path):
             try:
-                put_save(raw)
+                put_save(raw, path[10:])
+            except Stale:
+                return self.js(409, {"ok": False, "error": "stale"})
             except ValueError:
                 return self.js(400, {"ok": False, "error": "bad"})
             return self.js(200, {"ok": True})
